@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="fil"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Curse In Spaceship Down To Earth</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{background:#070812;color:#e8ecff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.glow{text-shadow:0 0 18px #7cfc00,0 0 40px #1a8f3c}
+.hero{background:radial-gradient(circle at 70% 30%,#1b2a6b 0,#070812 60%)}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none}
+.dp{width:56px;height:56px;border-radius:14px;background:#ffffff22;font-size:22px;user-select:none;touch-action:none}
+</style></head>
+<body>
+<nav class="sticky top-0 z-50 bg-black/80 backdrop-blur border-b border-white/10">
+ <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+  <a href="#hero" class="font-bold text-lime-300">🐕 Curse In Spaceship</a>
+  <button id="burger" class="md:hidden text-2xl" aria-label="Menu">☰</button>
+  <div id="menu" class="hidden md:flex gap-5 text-sm absolute md:static top-full left-0 right-0 bg-black/95 md:bg-transparent p-4 md:p-0 flex-col md:flex-row">
+   <a href="#kwento">Kwento</a><a href="#gems">10 Gems</a><a href="#laro">Laro</a>
+   <button id="bS">🔊 SFX</button><button id="bV">🗣 Boses</button><button id="bR">🥽 VR</button>
+  </div>
+ </div>
+</nav>
+
+<header id="hero" class="hero text-center px-4 py-20 md:py-32">
+ <p class="text-lime-300 tracking-widest text-xs mb-3">3D ANIME ACTION · FILIPINO STORY</p>
+ <h1 class="glow text-4xl md:text-7xl font-extrabold">The Curse In<br>Spaceship Down To Earth</h1>
+ <p class="max-w-xl mx-auto mt-5 text-slate-300">Si Lodi the Dog Savior laban kay Werpanot, ang zombie piranha humanoid na Shokoy. Kainin ang 10 legend gems at iligtas ang mundo.</p>
+ <a href="#laro" class="inline-block mt-8 px-8 py-3 rounded-full bg-lime-400 text-black font-bold hover:bg-lime-300">▶ Simulan ang Laro</a>
+</header>
+
+<section id="kwento" class="max-w-6xl mx-auto px-4 py-14">
+ <h2 class="text-3xl font-bold mb-6">Ang Kwento</h2>
+ <div id="cards" class="grid gap-4 md:grid-cols-3"></div>
+</section>
+
+<section id="gems" class="max-w-6xl mx-auto px-4 py-10">
+ <h2 class="text-3xl font-bold mb-6">Ang 10 Legend Gems</h2>
+ <div id="gemgrid" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5"></div>
+</section>
+
+<section id="laro" class="max-w-6xl mx-auto px-4 py-14">
+ <h2 class="text-3xl font-bold mb-4">Laro</h2>
+ <div class="flex flex-wrap items-center gap-3 mb-3 text-sm">
+  <span id="hp" class="text-xl">❤️❤️❤️</span><span id="cnt" class="font-bold text-lime-300">Gems 0/10</span>
+  <span id="pw" class="text-slate-300"></span>
+ </div>
+ <div id="chips" class="flex flex-wrap gap-1 mb-3"></div>
+ <div id="stage" class="relative rounded-2xl overflow-hidden border border-white/15 h-[65vh] min-h-[360px]">
+  <div id="ov" class="absolute inset-0 z-10 bg-black/80 flex flex-col items-center justify-center text-center p-6">
+   <h3 id="ot" class="text-2xl md:text-3xl font-bold text-lime-300"></h3>
+   <p id="ox" class="max-w-lg mt-3 text-slate-200"></p>
+   <button id="ob" class="mt-6 px-7 py-3 rounded-full bg-lime-400 text-black font-bold">Simulan</button>
+  </div>
+  <div class="absolute bottom-3 left-3 z-[5] grid grid-cols-3 gap-1 md:hidden">
+   <span></span><button class="dp" data-k="u">▲</button><span></span>
+   <button class="dp" data-k="l">◀</button><button class="dp" data-k="d">▼</button><button class="dp" data-k="r">▶</button>
+  </div>
+ </div>
+ <p class="text-xs text-slate-400 mt-2">Kontrol: WASD / Arrow keys o D-pad. Kolektahin ang gems, iwasan si Werpanot. Kapag kumpleto na ang 10, tamaan siya para manalo.</p>
+</section>
+<footer class="text-center text-xs text-slate-500 py-8">The Curse In Spaceship Down To Earth · Part 2</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const GEMS=[
+["Plutonium","Doom Gem","#7cfc00","Radioactive na pagsabog. Talo si Werpanot kung wala siyang ganitong element."],
+["Radon","Phantom Gem","#b36bff","Lason na gas na lilit nang lilit hanggang mamatay ang pagka-immortal."],
+["Polonium","Assassin Gem","#ff3b6b","Ang ngipin mo ay poisonous curse. Mabilis mag-bleed ang kalaban."],
+["Cesium","Liquid Fire Gem","#ff8a00","Magiging apoy kang Shokoy Dog. Tabla ang apoy, pero mabilis siyang hihina."],
+["Ununpentium","Reality Shatter Gem","#4de1ff","Mabilis ka, mabagal siya. Hihina ang skills ni Werpanot."],
+["Osmium","Crushing Gem","#9aa5b1","Ginagravitate ang maling tira ng kalaban at nagbi-bleed siya."],
+["Francium","Chain Reaction Gem","#ffd400","Mas malakas na apoy laban sa tubig. Magdurugo ang balat niya."],
+["Thorium","Sunlight Gem","#fff27a","Sinag ng araw. Natutuyo ang lalamunan ni Werpanot."],
+["Neptunium","Ocean Slayer Gem","#2f7bff","Tubig laban sa tubig. Sure na patay kapag tabla."],
+["Californium","Atomic Curse Gem","#ff2bd6","Immortal laban sa immortal. Talo si Werpanot."]];
+const STORY=[
+["Ang Kasalanan sa Buwan","Si Petmalu, ang astronaut, ay nag-inject ng kakaibang serum sa mabait na piranha humanoid sa moon. Naging zombie monster ito at kinain siya nang buhay. Ipinanganak si Werpa, a.k.a. Werpanot."],
+["Bumagsak ang Halimaw","Habang lumalakas sa bawat kinakain, tumalon si Werpanot pababa sa Earth. Winasak niya ang siyudad at village. Hindi siya natinag ng missiles, tanks, navy at airforce."],
+["Si Lodi, ang Aso","Best friend ni Lodi si Petmalu. Umalis ito nang walang paalam 20 taon bago namatay. Ngayong na-traydor siya, binasa ni Lodi ang pangalan sa wizard book: Zombalungot!"],
+["Ang Payo ng Wizard","Sabi ni Zombalungot: kainin mo ang 10 gems mula sa pinakamakapangyarihang periodic elements para maging Shokoy Dog, mas malakas sa immortal na Shokoy."],
+["Ang Pangako","Nagtatago sa tunnel ang natitirang tao. Kapag hindi ka nakumpleto ang gems, end of the world. Mangako kang magiging super hero."]];
+const WIN=["Tagumpay!","Natalo si Werpanot. Bumalik ang mga tao at tahanan. Natapos ang sumpa ng spaceship. Salamat, Lodi the Dog Savior!"];
+const LOSE=["Nahuli ka ni Werpanot","Nagpatuloy ang sumpa. Subukan ulit, Lodi. Hindi pa tapos ang laban."];
+
+let sOn=true,vOn=true,vr=false,AC;
+function sfx(f,d=.15,t='sine',v=.07,s=0){if(!sOn)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const n=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.setValueAtTime(f,n);if(s)o.frequency.exponentialRampToValueAtTime(Math.max(20,f+s),n+d);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(n+d)}catch(e){}}
+function say(t){if(!vOn||!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fil-PH';u.rate=.95;speechSynthesis.speak(u)}
+
+$('burger').onclick=()=>$('menu').classList.toggle('hidden');
+$('bS').onclick=e=>{sOn=!sOn;e.target.textContent=sOn?'🔊 SFX':'🔇 SFX'};
+$('bV').onclick=e=>{vOn=!vOn;if(!vOn&&window.speechSynthesis)speechSynthesis.cancel();e.target.textContent=vOn?'🗣 Boses':'🤐 Boses'};
+$('bR').onclick=e=>{vr=!vr;e.target.textContent=vr?'🥽 VR On':'🥽 VR';resize()};
+
+STORY.forEach((s,i)=>$('cards').insertAdjacentHTML('beforeend',`<div class="rounded-xl bg-white/5 border border-white/10 p-5"><p class="text-lime-300 text-xs mb-1">KABANATA ${i+1}</p><h3 class="font-bold mb-2">${s[0]}</h3><p class="text-sm text-slate-300">${s[1]}</p><button class="mt-3 text-xs underline" onclick="say(STORY[${i}][1])">🗣 Pakinggan</button></div>`));
+GEMS.forEach((g,i)=>{$('gemgrid').insertAdjacentHTML('beforeend',`<div class="rounded-xl p-4 bg-white/5 border" style="border-color:${g[2]}88"><p class="font-bold" style="color:${g[2]}">${i+1}. ${g[0]}</p><p class="text-xs text-slate-400 mb-1">${g[1]}</p><p class="text-xs text-slate-300">${g[3]}</p></div>`);
+ $('chips').insertAdjacentHTML('beforeend',`<span id="c${i}" class="w-5 h-5 rounded-full border border-white/30" style="--c:${g[2]}"></span>`)});
+
+/* ---------- 3D ---------- */
+let R,S,C,P,W,gem,gi,hp,run=false,weak=false,sp,ws,cd,T=0,ready=false;
+const K={u:0,l:0,d:0,r:0},M=(c,e)=>new THREE.MeshToonMaterial({color:c,emissive:e||0});
+const bx=(w,h,d,c,x,y,z,p)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c));m.position.set(x,y,z);p.add(m);return m};
+function init(){
+ const st=$('stage');R=new THREE.WebGLRenderer({antialias:true});R.setScissorTest(false);st.prepend(R.domElement);
+ S=new THREE.Scene();S.background=new THREE.Color(0x0a0d24);S.fog=new THREE.Fog(0x0a0d24,30,95);
+ C=new THREE.PerspectiveCamera(60,1,.1,200);
+ S.add(new THREE.HemisphereLight(0x8fa8ff,0x221133,1.1));
+ const dl=new THREE.DirectionalLight(0xffffff,.9);dl.position.set(10,20,8);S.add(dl);
+ const gr=new THREE.Mesh(new THREE.PlaneGeometry(140,140),M(0x1a2236));gr.rotation.x=-Math.PI/2;S.add(gr);
+ S.add(new THREE.GridHelper(140,70,0x335577,0x223355));
+ const moon=new THREE.Mesh(new THREE.SphereGeometry(10,24,24),new THREE.MeshBasicMaterial({color:0xfff4cc}));moon.position.set(-40,45,-90);S.add(moon);
+ const sg=new THREE.BufferGeometry(),sv=[];for(let i=0;i<500;i++)sv.push((Math.random()-.5)*300,20+Math.random()*90,(Math.random()-.5)*300);
+ sg.setAttribute('position',new THREE.Float32BufferAttribute(sv,3));S.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xffffff,size:.6})));
+ for(let i=0;i<18;i++){const a=Math.random()*6.28,r=14+Math.random()*28,h=3+Math.random()*9;bx(3+Math.random()*3,h,3+Math.random()*3,0x2b3150,Math.cos(a)*r,h/2,Math.sin(a)*r,S).rotation.z=(Math.random()-.5)*.2}
+ P=new THREE.Group();bx(1,.8,1.8,0xc98b4a,0,1,0,P);bx(.9,.8,.8,0xd9a066,0,1.6,1.1,P);bx(.5,.35,.5,0xf2d2a9,0,1.4,1.6,P);
+ bx(.25,.5,.2,0x6b4423,.4,2.2,1,P);bx(.25,.5,.2,0x6b4423,-.4,2.2,1,P);bx(.12,.12,.05,0x111111,.25,1.8,1.52,P);bx(.12,.12,.05,0x111111,-.25,1.8,1.52,P);
+ [[.35,.8],[-.35,.8],[.35,-.8],[-.35,-.8]].forEach(a=>bx(.25,.7,.25,0x8a5a2b,a[0],.35,a[1],P));
+ bx(.2,.2,.9,0xc98b4a,0,1.4,-1.2,P).rotation.x=.6;
+ const au=new THREE.Mesh(new THREE.SphereGeometry(1.9,16,16),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0}));au.position.y=1.2;au.name='au';P.add(au);S.add(P);
+ W=new THREE.Group();const wm=M(0x2f9e6a,0x063018);
+ const wb=new THREE.Mesh(new THREE.CylinderGeometry(1.3,1.7,3.4,12),wm);wb.position.y=2;wb.name='wb';W.add(wb);
+ const wh=new THREE.Mesh(new THREE.SphereGeometry(1.2,14,14),wm);wh.position.y=4.3;wh.name='wh';W.add(wh);
+ const fin=new THREE.Mesh(new THREE.ConeGeometry(.5,1.6,6),M(0x1a6b46));fin.position.y=5.6;W.add(fin);
+ [.45,-.45].forEach(x=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.22,8,8),new THREE.MeshBasicMaterial({color:0xff2222}));e.position.set(x,4.5,1);W.add(e)});
+ for(let i=-2;i<3;i++)bx(.15,.3,.1,0xffffff,i*.2,3.9,1.15,W);
+ S.add(W);
+ gem=new THREE.Mesh(new THREE.OctahedronGeometry(.8),M(0xffffff));S.add(gem);
+ addEventListener('resize',resize);resize();ready=true;loop();
+}
+function resize(){if(!R)return;const st=$('stage'),w=st.clientWidth,h=st.clientHeight;R.setSize(w,h);C.aspect=(vr?w/2:w)/h;C.updateProjectionMatrix()}
+function place(){const a=Math.random()*6.28,r=10+Math.random()*18;gem.position.set(Math.cos(a)*r,1.4,Math.sin(a)*r);const g=GEMS[gi];gem.material.color.set(g[2]);gem.material.emissive.set(g[2])}
+function start(){
+ gi=0;hp=3;weak=false;sp=.16;ws=.06;cd=0;P.position.set(0,0,0);W.position.set(-25,0,-25);W.scale.setScalar(1);
+ W.traverse(o=>{if(o.material&&o.material.emissive&&o.name!=='')o.material.color.set(0x2f9e6a)});
+ P.getObjectByName('au').material.opacity=0;gem.visible=true;place();hud();run=true;$('ov').style.display='none';$('pw').textContent='';
+ sfx(90,.8,'sawtooth',.1,-40);say('Hanapin ang unang gem, Lodi!');
+}
+function hud(){$('hp').textContent='❤️'.repeat(Math.max(hp,0))||'💀';$('cnt').textContent='Gems '+gi+'/10';
+ for(let i=0;i<10;i++){const c=$('c'+i);c.style.background=i<gi?c.style.getPropertyValue('--c'):'transparent'}}
+function end(win){run=false;const m=win?WIN:LOSE;$('ot').textContent=m[0];$('ox').textContent=m[1];$('ob').textContent='Laro Ulit';$('ov').style.display='flex';$('ob').onclick=start;
+ sfx(win?523:80,win?1:.9,win?'triangle':'sawtooth',.1,win?400:-50);say(m[1])}
+
+function step(){
+ T+=.016;let dx=K.r-K.l,dz=K.d-K.u;const mv=dx||dz;
+ if(mv){const n=Math.hypot(dx,dz);P.position.x=Math.max(-32,Math.min(32,P.position.x+dx/n*sp));P.position.z=Math.max(-32,Math.min(32,P.position.z+dz/n*sp));P.rotation.y=Math.atan2(dx,dz)}
+ P.position.y=mv?Math.abs(Math.sin(T*14))*.2:0;
+ const vx=P.position.x-W.position.x,vz=P.position.z-W.position.z,d=Math.hypot(vx,vz);
+ W.position.x+=vx/d*ws;W.position.z+=vz/d*ws;W.rotation.y=Math.atan2(vx,vz);W.position.y=Math.abs(Math.sin(T*6))*.3;
+ gem.rotation.y+=.04;gem.position.y=1.4+Math.sin(T*3)*.3;
+ cd--;
+ if(d<2.8){
+  if(weak){end(true);return}
+  if(cd<=0){hp--;cd=100;sfx(70,.4,'square',.12,-30);hud();if(hp<=0){end(false);return}
+   P.position.set(0,0,0);W.position.set(-25,0,-25);say('Aray!')}
+ }
+ if(gem.visible&&Math.hypot(P.position.x-gem.position.x,P.position.z-gem.position.z)<2){
+  const g=GEMS[gi];sfx(660,.25,'triangle',.1,500);$('pw').textContent=g[1]+': '+g[3];say(g[0]+'. '+g[1]);
+  const au=P.getObjectByName('au');au.material.color.set(g[2]);au.material.opacity=.15+gi*.025;
+  gi++;ws*=.9;sp+=.006;hud();
+  if(gi>=10){weak=true;gem.visible=false;ws=.03;W.traverse(o=>{if(o.material&&o.material.emissive&&o.name!=='')o.material.color.set(0x4488ff)});
+   $('pw').textContent='Atomic Curse! Mahina na si Werpanot. Tamaan siya ngayon!';say('Mahina na si Werpanot. Tamaan mo na!');sfx(200,1,'sawtooth',.1,600)}
+  else place();
+ }
+}
+function render(){
+ C.position.lerp(new THREE.Vector3(P.position.x,8,P.position.z+13),.1);C.lookAt(P.position.x,1.5,P.position.z);
+ const w=$('stage').clientWidth,h=$('stage').clientHeight;
+ if(!vr){R.setScissorTest(false);R.setViewport(0,0,w,h);R.render(S,C);return}
+ R.setScissorTest(true);
+ [-1,1].forEach((s,i)=>{C.translateX(s*.4);R.setViewport(i*w/2,0,w/2,h);R.setScissor(i*w/2,0,w/2,h);R.render(S,C);C.translateX(-s*.4)})
+}
+function loop(){requestAnimationFrame(loop);if(run)step();render()}
+
+/* Controls */
+const KM={ArrowUp:'u',w:'u',ArrowDown:'d',s:'d',ArrowLeft:'l',a:'l',ArrowRight:'r',d:'r'};
+addEventListener('keydown',e=>{const k=KM[e.key];if(k){K[k]=1;e.preventDefault()}});
+addEventListener('keyup',e=>{const k=KM[e.key];if(k)K[k]=0});
+document.querySelectorAll('.dp').forEach(b=>{const k=b.dataset.k;b.onpointerdown=()=>K[k]=1;b.onpointerup=b.onpointerleave=b.onpointercancel=()=>K[k]=0});
+
+function intro(i){
+ const s=STORY[i];$('ot').textContent=s[0];$('ox').textContent=s[1];say(s[1]);
+ $('ob').textContent=i<STORY.length-1?'Susunod ▶':'Simulan ang Misyon';
+ $('ob').onclick=()=>{if(i<STORY.length-1)intro(i+1);else{if(!ready)init();start()}};
+}
+$('ov').style.display='flex';intro(0);
+</script>
+</body></html>
